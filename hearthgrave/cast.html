@@ -1,0 +1,11 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Cast sheet</title><body style="margin:0;background:#555"><canvas id="c"></canvas>
+<script src="js/sim.js"></script><script src="js/art.js"></script><script>
+// Development page: every character in one style, for checking the drawing.
+function cast(key) {
+  const cv = document.getElementById('c'), st = STYLES[key], A = new Painter(st); cv.width = 1600; cv.height = 800; const c = cv.getContext('2d');
+  c.fillStyle = { shadow: '#5a6c70', toon: '#9db37a', ink: '#5a3528', fable: '#1d3c52' }[key]; c.fillRect(0, 0, 1600, 800);
+  const show = (kind, x, y, state, o = {}) => { c.save(); c.translate(x, y); c.scale(o.s || 2.1, o.s || 2.1); if (isDead(kind)) c.scale(-1, 1); const u = { id: 1, kind, state, t: o.t || 0, d: DEF[kind], dist: 30, ...o }; A.figure(c, kind, poseOf(u, 1), { z: 3, ...o }); c.restore(); };
+  show('mull', 110, 330, 'shoot', { tool: 'gun', strap: 'tool', t: .1 }); show('mull', 330, 330, 'atk', { t: .16 }); show('fen', 520, 330, 'shoot', { tool: 'bow', draw: 1, t: .2 }); show('marda', 690, 330, 'atk', { t: .05, d: DEF.mull }); show('quill', 850, 330, 'idle'); show('wren', 960, 330, 'idle'); show('crane', 1110, 330, 'idle'); show('knight', 1330, 330, 'idle');
+  show('militia', 90, 720, 'idle'); show('footman', 250, 720, 'atk', { t: .1 }); show('bowman', 400, 720, 'shoot', { t: .3, draw: 1 }); for (let i = 0; i < 4; i++) show('shamble', 540 + i * 135, 720, 'run', { look: i, dist: i * 9 }); show('fresh', 1080, 720, 'run'); show('spitter', 1200, 720, 'idle'); show('butcher', 1340, 720, 'idle', { s: 1.7 }); show('bride', 1510, 720, 'idle', { s: 1.7 });
+} cast(location.hash.slice(1) || 'shadow');
+</script>

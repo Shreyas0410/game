@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hearthgrave storyboards</title>
+<meta name="claude:search" content="Illustrated storyboards for Hearthgrave, a dark fantasy fortress defense game with zombies. Every major scene in five acts, in rough pencil staging, with shot notes, dialogue and what the player does. Includes the ending.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700&family=Pirata+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--hot:#ffcf7a;--ink:#fff3dc;--dim:#cbbba2}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#120d0b;color:var(--ink);font:500 17px/1.5 Bitter,Georgia,serif;overflow-x:clip}a{color:var(--hot)}
+h1,h2,h3{font-family:"Pirata One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}h1{font-size:clamp(46px,8vw,92px)}h2{font-size:clamp(36px,5.4vw,60px)}h3{font-size:30px}
+header,section,footer{padding:clamp(20px,4vw,52px) max(16px,calc(50vw - 640px))}header p{max-width:62ch;margin:10px 0}
+.tools{position:sticky;top:env(safe-area-inset-top,0);z-index:5;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px max(16px,calc(50vw - 640px));background:#120d0bf2}.tools button,.tools a{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;font:inherit;font-size:15px;color:inherit;background:#fff3dc1f;border:0;cursor:pointer;text-decoration:none}.tools button[aria-pressed=true]{background:var(--hot);color:#1a0f06;font-weight:700}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+#cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(116px,1fr));gap:4px;margin-top:18px}#cast figure{margin:0;background:linear-gradient(#e9e2d0,#cfc6b0 68%,#211a17 68%);text-align:center;padding-bottom:10px}#cast canvas{width:100%;display:block}#cast b{display:block}#cast span{display:block;font-size:14px;line-height:1.3;color:var(--dim);padding:0 8px}
+.act{background:#3b1714}.act p{max-width:60ch;margin:8px 0 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 22px}.wide{grid-column:1/-1}@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+article canvas{width:100%;aspect-ratio:16/9;display:block;background:#1d1613}article h3{margin-top:12px}.shot{color:var(--dim);font-size:15px;margin:2px 0 8px}article p{margin:8px 0;max-width:62ch}.say{margin:10px 0;padding:0;list-style:none}.say li{margin:3px 0}.say b{color:var(--hot)}.play{background:#1f4a44;padding:7px 11px;font-size:15px;display:inline-block}
+</style></head><body>
+<header><h1>Hearthgrave</h1><p>The whole story, as rough pencil staging. The drawings only show who stands where; the art style and character models are still to be chosen. Teal notes say what the player is doing. <b>This gives away the ending.</b></p><p style="color:var(--dim)">Four people, four parts of a fortress, and a town that won’t stay buried.</p><div id="cast"></div></header>
+<nav class="tools"><span id="styles" hidden></span><a href="index.html">Play the game</a></nav>
+<main id="main"></main>
+<footer><h2>Two ways it ends</h2><div class="grid" style="margin-top:14px"><p><b>Let her go.</b> The story as drawn above. Everyone you reunited walks past by name. The gaps in the line are the ones you didn’t reach before the snow.</p><p><b>Keep the window lit.</b> The forge roars back up and Wren goes upstairs. Next evening she comes to the window, looks at you for a while, and doesn’t wave. They come anyway now. This is endless mode, and its first screen says “Wave 1”.</p></div></footer>
+<script src="js/sim.js"></script><script src="js/art.js"></script><script src="js/world.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script><script src="js/boards.js"></script>
+<script>{
+const roles = { mull: 'Gravedigger. Holds the gate.', marda: 'Smith. Holds the forge.', fen: 'Archer, 19. Holds the wall.', quill: 'Nurse. Holds the chapel.', wren: 'Nine. Lives in the tower.', crane: 'Armour with good manners.', bride: 'Was to marry Fen.', lamplighter: 'Has lost his lamp.' };
+const main = document.getElementById('main'), cast = document.getElementById('cast'); let grid;
+cast.innerHTML = Object.keys(CAST).map(k => `<figure><canvas width="280" height="290" data-c="${k}" role="img" aria-label="${CAST[k]}"></canvas><b>${CAST[k]}</b><span>${roles[k]}</span></figure>`).join('');
+BOARDS.forEach((b, i) => {
+  if (b.act) { main.insertAdjacentHTML('beforeend', `<section class="act"><h2>${b.act}</h2><p>${b.intro}</p></section><section><div class="grid"></div></section>`); grid = main.lastElementChild.firstElementChild; return; }
+  grid.insertAdjacentHTML('beforeend', `<article${b.f[2] >= 840 ? ' class="wide"' : ''}><canvas width="1280" height="720" data-b="${i}" role="img" aria-label="${b.t}"></canvas><h3>${b.t}</h3><p class="shot">${b.shot}</p><p>${b.text}</p>${b.say ? `<ul class="say">${b.say.map(([a, t]) => `<li><b>${a}:</b> ${t}</li>`).join('')}</ul>` : ''}${b.play ? `<p class="play">${b.play}</p>` : ''}</article>`);
+});
+const styles = document.getElementById('styles'); styles.innerHTML = Object.entries(STYLES).map(([k, s]) => `<button data-s="${k}">${s.name}</button>`).join('');
+let run = 0, rig; async function render(key) {
+  const me = ++run; styles.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === key)); rig ??= new Boards(); const wait = () => new Promise(r => setTimeout(r, 0));
+  for (const c of cast.querySelectorAll('canvas')) rig.portrait(c.dataset.c, key, c); // town scenes last, so each backdrop is painted once
+  for (const raid of [0, 1]) for (const c of main.querySelectorAll('canvas')) { const b = BOARDS[c.dataset.b]; if (!!b.raid !== !!raid) continue; await wait(); if (me !== run) return; rig.shoot(b, key, c); }
+  window.done = key;
+}
+styles.onclick = e => e.target.dataset.s && render(e.target.dataset.s); render('sketch').catch(e => { console.error(e); main.insertAdjacentHTML('afterbegin', '<section><p></p></section>'); main.querySelector('p').textContent = 'The pictures could not be drawn: ' + e.message; });
+}</script></body></html>

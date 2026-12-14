@@ -1,0 +1,41 @@
+{
+ "version": "0.0.1",
+ "configurations": [
+  {
+   "name": "hearthgrave",
+   "runtimeExecutable": "python",
+   "runtimeArgs": [
+    "-m",
+    "http.server",
+    "8124",
+    "--directory",
+    "hearthgrave"
+   ],
+   "port": 8124
+  },
+  {
+   "name": "look",
+   "runtimeExecutable": "python",
+   "runtimeArgs": [
+    "-m",
+    "http.server",
+    "8140",
+    "--directory",
+    "art/look"
+   ],
+   "port": 8140
+  },
+  {
+   "name": "playground",
+   "runtimeExecutable": "python",
+   "runtimeArgs": [
+    "-m",
+    "http.server",
+    "8150",
+    "--directory",
+    "playground"
+   ],
+   "port": 8150
+  }
+ ]
+}

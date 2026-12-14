@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hearthgrave - dark looks from real pixel art</title>
+<style>
+html,body{margin:0;height:100%;background:#050409;color:#cbbfd6;font-family:Georgia,'Times New Roman',serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc((100vh - 74px)*16/9));aspect-ratio:16/9;background:#000;box-shadow:0 0 60px #000}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#px{image-rendering:pixelated}
+#bar{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
+button{background:#14101c;color:#d9cce6;border:1px solid #4a3d5c;padding:9px 16px;font:15px Georgia,serif;cursor:pointer;border-radius:3px}
+button.on{background:#3a2a52;border-color:#a98bd6;color:#fff}
+#cap{font-size:13px;opacity:.7;margin-top:6px;min-height:18px}
+</style></head><body>
+<div id="stage"><canvas id="px" width="400" height="225"></canvas><canvas id="fx" width="1600" height="900"></canvas></div>
+<div id="bar"></div><div id="cap"></div>
+<script src="assets/manifest.js"></script>
+<script src="looks.js"></script>
+<script src="engine.js"></script>
+</body></html>

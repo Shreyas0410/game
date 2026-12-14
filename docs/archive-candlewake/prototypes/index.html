@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Candlewake: art prototypes</title>
+<meta name="claude:search" content="Playable dark fantasy side-view action-defense game prototype. The same three-wave battle and boss can be played in four art styles: pixel art, painted, cut paper and woodcut engraving. Move, strike, dodge, summon soldiers, light braziers, and snuff or recall beaten enemies. Touch and keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Grenze+Gotisch:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--hot:#e9b84a;--ink:#f3ead8}
+#ember,.cost{font-variant-numeric:lining-nums}*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#070608;color:var(--ink);font:500 17px/1.45 Alegreya,Georgia,serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#stage{position:fixed;inset:0;display:grid;place-items:center;touch-action:none}
+#frame{position:relative;overflow:hidden;--u:1px}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#over{pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;touch-action:none;cursor:pointer}button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+h1,h2,#bt{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;line-height:1;margin:0}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:calc(13*var(--u));padding:calc(26*var(--u)) max(calc(48*var(--u)),env(safe-area-inset-left));background:linear-gradient(90deg,#070608f2 0,#070608cc 42%,#07060800 78%);overflow:auto}
+.panel>*{max-width:min(440px,100%)}h1{font-size:clamp(44px,calc(92*var(--u)),104px)}h2{font-size:clamp(34px,calc(58*var(--u)),66px)}.panel p{margin:0}.dim{opacity:.75}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 15px;background:#f3ead81f}.seg button[aria-pressed=true]{background:var(--hot);color:#120d08;font-weight:700}
+.go1{align-self:flex-start;min-height:50px;padding:0 30px;background:var(--ink);color:#120d08;font-weight:700;font-size:20px}.row{display:flex;flex-wrap:wrap;gap:8px}.row button:not(.go1){min-height:50px;padding:0 18px;background:#f3ead81f}
+#hud{position:absolute;inset:0;pointer-events:none}#hud button,#zone{pointer-events:auto}
+#zone{position:absolute;inset:16% 46% 0 0;touch-action:none}#pad{position:absolute;left:24%;top:78%;width:118px;height:54px;margin:-27px 0 0 -59px;border-radius:27px;background:#f3ead81a;border:2px solid #f3ead840;display:none;place-items:center}#pad.on{border-color:var(--hot)}#knob{width:44px;height:44px;border-radius:50%;background:#f3ead8c0}
+@media(pointer:coarse){#pad{display:grid}.keys{display:none}}
+.bars{position:absolute;left:max(14px,env(safe-area-inset-left));top:12px;width:min(27%,250px);display:grid;gap:5px}.bars div,#boss div{height:11px;background:#0a080acc;box-shadow:0 0 0 1.5px #f3ead855}.bars i,#boss i{display:block;height:100%;transform-origin:0 0;background:var(--ink)}#hp{background:#c93a2c!important}#flame{background:var(--hot)!important}.bars span,.cost{font-size:14px;line-height:1.1;text-shadow:0 1px 3px #000,0 0 6px #000}
+#boss{position:absolute;bottom:14px;left:33%;width:34%;text-align:center;text-shadow:0 1px 4px #000}#boss i{background:var(--hot)}
+.cards{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right));display:flex;gap:6px;align-items:stretch}.cards button{min-height:48px;padding:4px 11px;background:#0a080ac0;box-shadow:inset 0 0 0 1.5px #f3ead84d;font-size:15px;line-height:1.1}.cards b,.act b{display:block}.em{display:grid;align-content:center;text-align:center;padding:0 8px;text-shadow:0 1px 4px #000}.em b{font-size:24px;line-height:1;color:var(--hot)}
+.off{opacity:.45}.hot{box-shadow:inset 0 0 0 2.5px var(--hot)!important;color:var(--hot)}.on{filter:brightness(1.6)}
+.act{position:absolute;border-radius:50%;background:#0a080a9c;box-shadow:inset 0 0 0 2px #f3ead866;font-weight:700;font-size:16px;display:grid;place-items:center;text-align:center;line-height:1.05}
+[data-act=attack]{width:92px;height:92px;right:calc(18px + env(safe-area-inset-right));bottom:18px;font-size:19px}[data-act=dodge]{width:70px;height:70px;right:calc(120px + env(safe-area-inset-right));bottom:14px}[data-act=alt]{width:70px;height:70px;right:calc(64px + env(safe-area-inset-right));bottom:116px}
+#banner{position:absolute;top:23%;left:8%;right:8%;text-align:center;opacity:0;text-shadow:0 2px 10px #000,0 0 3px #000}#bt{font-size:clamp(30px,calc(54*var(--u)),64px)}#banner.go{animation:b 4.2s both}@keyframes b{0%{opacity:0;transform:translateY(8px)}10%,78%{opacity:1;transform:none}100%{opacity:0}}
+.keys{font-size:15px;opacity:.8}small{font-size:14px;font-weight:500}
+@media(max-height:430px){.panel{gap:8px;padding-block:8px}.panel .dim{display:none}.cards button{min-height:44px;padding:3px 9px;font-size:14px}}
+@media(orientation:portrait){#stage{align-items:start;padding-top:env(safe-area-inset-top)}#frame{overflow:visible}.panel{position:fixed;background:#070608e0}#zone{position:fixed;inset:55% 45% 0 0}.act{position:fixed}.cards{top:calc(100% + 10px);left:10px;right:10px;flex-wrap:wrap}.bars{width:40%}#boss{bottom:6px;font-size:14px}[data-act=attack]{bottom:60px}[data-act=dodge]{bottom:56px}[data-act=alt]{bottom:158px}}
+@media(prefers-reduced-motion:reduce){#banner.go{animation-duration:4.2s}}
+</style></head><body>
+<div id="stage"><div id="frame"><canvas id="game"></canvas><canvas id="over"></canvas>
+<div id="hud" hidden>
+ <div id="zone"><div id="pad"><div id="knob"></div></div></div>
+ <div class="bars"><span>Ansa</span><div><i id="hp"></i></div><div><i id="flame"></i></div><span>Gate</span><div><i id="gate"></i></div></div>
+ <div class="cards"><div class="em"><b id="ember">0</b><small>Ember</small></div>
+  <button data-act="ward"><b>Warden</b><span class="cost">25</span></button><button data-act="bow"><b>Bowman</b><span class="cost">30</span></button>
+  <button data-act="brazier"><b>Light brazier</b><span class="cost">20</span></button><button data-act="burn"><b>Burn a name</b><span class="cost">a soldier</span></button><button id="pause">Pause</button></div>
+ <div id="boss" hidden>Gaffer Toll, the Late Bell<div><i id="bossbar"></i></div></div>
+ <button class="act" data-act="attack"><b>Strike</b></button><button class="act" data-act="dodge"><b>Dodge</b></button><button class="act" data-act="alt"><b>Flare</b></button>
+ <div id="banner"><div id="bt"></div><div id="bs"></div></div>
+</div>
+<section class="panel" id="menu"><h1>Candlewake</h1><p>One lamp is left, and it burns memories. The dead are walking toward it because some of it is them. Same battle, four art styles.</p>
+ <div class="seg" id="styles"></div><p class="dim" id="note"></p><button class="go1" id="play">Play</button>
+ <p class="keys">Move A D · Strike J · Dodge Space · Flare or Recall: hold E<br>Soldiers 1 2 · Brazier 3 · Burn a name 4</p></section>
+<section class="panel" id="paused" hidden><h2>Paused</h2><p>Switch art style mid-battle to compare the same moment.</p><div class="seg" id="styles2"></div><div class="row"><button class="go1" id="resume">Resume</button><button id="restart">Restart</button><button id="mute">Sound on</button></div></section>
+<section class="panel" id="result" hidden><h2 id="rt"></h2><p id="rl"></p><div id="rn"></div><button class="go1" id="again">Play again</button></section>
+</div></div>
+<script src="js/sim.js"></script><script src="js/rig.js"></script><script src="js/styles.js"></script><script src="js/audio.js"></script><script src="js/main.js"></script>
+</body></html>

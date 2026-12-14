@@ -1,0 +1,22 @@
+// Development only, not loaded by the page: a bot that plays the campaign, and a way to freeze a real battle mid-fight.
+function think(B, o, i) { if (B.over) return;
+  const h = B.hero, I = B.input, foes = B.foes().filter(f => f.kind !== 'nest').sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x)), f = foes[0]; I.move = 0;
+  if (i % 20 === 0 && !o.solo) {
+    if (!o.noForge && B.smith.level < 3 && !(foes.some(q => q.x < 1700) && B.troops().length < 3)) { if (B.canForge()) B.upgradeSmith(); }
+    const save = !o.noForge && B.smith.level < 2 && B.time < 45 && B.troops().length > 1 && !foes.some(q => q.x < GATE + 200);
+    if (!save) for (let k = B.cards.length - 1; k >= 0; k--) if (B.canCall(B.cards[k]) && (B.cards[k].kind !== 'militia' || B.troops().length < 4 || B.cards.length === 1)) { B.call(k); break; }
+  }
+  if (i % 30 === 0 && f && Math.abs(f.x - h.x) < 320) { const near = foes.filter(q => Math.abs(q.x - h.x) < 340).length; if (near > 2 || foes.some(q => q.d.siege && Math.abs(q.x - h.x) < 300)) { B.useSkill(h.skill[0].left ? 1 : 0); } }
+  if (B.parts.forge.hp <= 0 && !B.raid) { I.move = Math.sign(B.forgeX - h.x); return; }
+  const coin = B.drops.find(d => Math.abs(d.x - h.x) < 420 && !foes.some(q => Math.abs(q.x - d.x) < 130)), next = B.raid && B.nests.find(n => n.alive), home = B.raid ? (next ? next.x : h.x) - 190 : GATE - 60;
+  if (f && Math.abs(f.x - h.x) < 62 && h.hp < h.max * .45 && Math.random() < o.skill) { I.move = -Math.sign(f.x - h.x); if (i % 50 === 0) I.dodge = true; }
+  else if (f && Math.abs(f.x - h.x) < 300) I.move = Math.abs(f.x - h.x) < 130 && Math.random() < o.skill ? -Math.sign(f.x - h.x) : 0;
+  else if (coin) I.move = Math.sign(coin.x - h.x); else if (f && f.x < h.x - 200 && !B.raid) I.move = -1; else if (Math.abs(home - h.x) > 30) I.move = Math.sign(home - h.x);
+}
+function playOut(meta, o) { const B = new Battle(meta); let i = 0; for (; i < 60 * 400 && !(B.over && B.over.t > .5); i++) { if (o.idle) { } else think(B, o, i); B.step(1 / 60); B.events.length = 0; if (B.units.some(u => !Number.isFinite(u.x + u.hp))) throw Error('NaN ' + i); } return B; }
+function campaign(o = {}) { // plays every stage once, buying upgrades with what it earned
+  o = { skill: .6, ...o }; const meta = { stage: 0, coins: 0, up: {} }, out = []; for (let s = 0; s < STAGES.length; s++) { meta.stage = s; let tries = 0, B; do { B = playOut(meta, o); tries++; if (!o.noShop) for (const u of ['gun', 'armour', 'bellows', 'walls', 'heart', 'tower', 'shovel']) { const d = UPGRADES.find(q => q.id === u), n = meta.up[u] || 0, c = Math.round(d.cost * (1 + .7 * n)); if (n < (d.max || 2) && meta.coins >= c) { meta.coins -= c; meta.up[u] = n + 1; } } } while (B.over?.result !== 'won' && tries < 4);
+    out.push(`${STAGES[s].raid === undefined ? 'N' + (STAGES[s].night + 1) : 'R' + (STAGES[s].raid + 1)} ${B.over?.result || 'TIMEOUT'} x${tries} ${Math.round(B.time)}s hero${Math.round(B.heroes[0].hp)} ${Object.values(B.parts).map(p => p.id[0] + Math.round(100 * p.hp / p.max)).join(' ')} lost${B.tally.lost} met${B.tally.met} iron${B.smith.level + 1}`); } return out; }
+function rate(stage, n, o = {}, up = {}) { let w = 0, t = 0, met = 0, parts = 0; for (let i = 0; i < n; i++) { const B = playOut({ stage, coins: 0, up }, { skill: .6, ...o }); w += B.over?.result === 'won'; t += B.time; met += B.tally.met; parts += Object.values(B.parts).filter(p => p.hp <= 0).length; } return `${Math.round(100 * w / n)}% ${Math.round(t / n)}s met${(met / n).toFixed(1)} partsLost${(parts / n).toFixed(1)}`; }
+// Freeze a real fight: plays `secs` of a stage with the bot, then draws it in the given style.
+function freeze(stage, secs, style, up = { gun: 1, armour: 1, bellows: 1 }, seed) { if (style) app.key = style; app.meta.stage = stage; const keep = app.meta.up; app.meta.up = up; app.go(stage); app.meta.up = keep; const B = app.battle; for (let i = 0; i < secs * 60 && !B.over; i++) { think(B, { skill: .6 }, i); B.step(1 / 60); if (i > secs * 60 - 30) { for (const e of B.events) app.view.on(e, B); app.view.draw(B, 1 / 60); } B.events.length = 0; } app.state = 'frozen'; app.view.cam = null; for (let i = 0; i < 40; i++) app.view.draw(B, i < 39 ? .0001 : .016); for (let i = 0; i < 60; i++) app.view.camY += (floorAt(B.hero.x) * .78 - app.view.camY) * .2; app.view.draw(B, .001); app.look = app.look; app.cardsFor = null; app.hud(B); $('banner').classList.remove('go'); return [B.over, Math.round(B.hero.x), B.units.length]; }

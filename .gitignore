@@ -1,0 +1,7 @@
+art/models/env.local.sh
+out/
+__pycache__/
+*.blend1
+*.exr
+*.npz
+.claude/settings.local.json
