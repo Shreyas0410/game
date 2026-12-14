@@ -66,7 +66,8 @@ class Engine {
   texture(src, w, h) { const gl = this.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); return t; }
   async load(base, onstep) {
     const j = await (await fetch(base + 'cast.json')).json(); this.cast = j; const names = [...Object.keys(j), ...['near', 'far'].flatMap(a => ['lit', 'alb', 'data'].map(b => a + '_' + b))]; let n = 0; this.img = {};
-    await Promise.all(names.map(async k => { const im = new Image(); im.src = base + k + '.webp'; await im.decode(); this.tex[k] = this.texture(im); if (j[k]) this.img[k] = im; onstep(++n / names.length); }));
+    await Promise.all(names.map(async k => { const r = await fetch(base + k + '.webp'); if (!r.ok) throw Error(k + ' is missing'); const im = new Image(); im.src = URL.createObjectURL(await r.blob()); await im.decode(); // by blob, so the picture may be read back anywhere the page is hosted
+      this.tex[k] = this.texture(im); if (j[k]) this.img[k] = im; onstep(++n / names.length); }));
   }
   target(n, w, h) { const gl = this.gl, f = gl.createFramebuffer(), t = []; gl.bindFramebuffer(gl.FRAMEBUFFER, f); for (let i = 0; i < n; i++) { t.push(this.texture(null, w, h)); if (n === 4 && i === 3) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); } gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t[i], 0); } gl.drawBuffers(t.map((_, i) => gl.COLOR_ATTACHMENT0 + i)); return { f, t, w, h }; }
   size(aspect, cssH) {
