@@ -83,7 +83,7 @@ class Battle {
     }
     this.shots = this.shots.filter(s => !s.dead && s.t < 4);
     const a = this.u.filter(f => f.alive && f !== this.hero).sort((p, q) => p.x - q.x);
-    for (let i = 1; i < a.length; i++) { const o = (a[i].d.boss || a[i - 1].d.boss ? 95 : 58) - (a[i].x - a[i - 1].x); if (o > 0 && a[i].side === a[i - 1].side) { const k = Math.min(o, 70 * dt) * .5; a[i].x += k; a[i - 1].x -= k; } }
+    for (let i = 1; i < a.length; i++) { const o = (a[i].d.boss || a[i - 1].d.boss ? 105 : 76) - (a[i].x - a[i - 1].x); if (o > 0 && a[i].side === a[i - 1].side) { const k = Math.min(o, 70 * dt) * .5; a[i].x += k; a[i - 1].x -= k; } }
     this.u = this.u.filter(f => f.alive || f.t < 3.2 || f === this.hero);
   }
 

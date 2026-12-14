@@ -23,7 +23,7 @@ step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a)
 def film(x, ev): x = np.clip(x * ev, 0, None); return np.clip(x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14), 0, 1) ** (1 / 2.2)
 
 
-def layers(p, ev=1.7, crease=.6, scene=False):
+def layers(p, ev=1.2, crease=.6, scene=False):
     D = np.load(p); g = lambda n, k='RGB': np.dstack([D[f'{n}_{c}'] for c in k]).astype('f4'); lit, alb, nor = g('Combined'), np.maximum(g('DiffCol'), g('GlossCol') * .75), g('Normal', 'XYZ'); a = D['Combined_A'].astype('f4'); Z = np.minimum(D['Depth_Z'], 60).astype('f4'); mat = D['IndexMA_X'].astype('f4')
     un = np.maximum(a, 1e-3)[..., None]; lit = np.where(a[..., None] > .02, lit / un, 0); k3 = np.ones((3, 3), 'u1'); solid = (a > .5).astype('u1'); inner = cv2.erode(solid, k3)
     jump = lambda x: cv2.morphologyEx(x, cv2.MORPH_GRADIENT, k3); sob = lambda n: sum(np.abs(cv2.Sobel(n[..., i], -1, 1, 0)) + np.abs(cv2.Sobel(n[..., i], -1, 0, 1)) for i in range(3))
